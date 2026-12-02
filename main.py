@@ -66,10 +66,6 @@ def solve_lin(A, b):
     return [M[i][n] for i in range(n)]
 
 
-def solve3(A, b):
-    return solve_lin(A, b)
-
-
 def classify(t_all, v_all):
     n = len(t_all)
     if n == 0:
@@ -198,32 +194,10 @@ def classify(t_all, v_all):
     noise = max(noise, 0.015)
     thr = min(0.5, max(0.13, 2.2 * noise))
 
-    # prefix sums for weighted LS on bins
-    pw = [0.0]
-    pwy = [0.0]
-    pwyy = [0.0]
-    for i in range(B):
-        pw.append(pw[-1] + bw[i])
-        pwy.append(pwy[-1] + bw[i] * by[i])
-        pwyy.append(pwyy[-1] + bw[i] * by[i] * by[i])
-
-    def seg_mean(a, b):
-        w = pw[b] - pw[a]
-        if w <= 0:
-            return 0.0
-        return (pwy[b] - pwy[a]) / w
-
     def seg_level(a, b):
         if b <= a:
             return 0.0
         return wmedian(by[a:b], bw[a:b])
-
-    def seg_sse(a, b):
-        w = pw[b] - pw[a]
-        if w <= 0:
-            return 0.0
-        mu = seg_mean(a, b)
-        return (pwyy[b] - pwyy[a]) - 2.0 * mu * (pwy[b] - pwy[a]) + mu * mu * w
 
     def readings_before(tau):
         c = 0
@@ -388,8 +362,6 @@ def classify(t_all, v_all):
         se_spike = 1.25 * sc_pre * math.sqrt(1.0 / max(i, 1) + 1.0 / max(j - i, 1))
         spike_ok = cnt_elev >= 3 and cnt_rec >= 3 and elev > max(thr, 3.5 * se_spike)
 
-    # final level vs baseline of step split
-    final_level = median(by[max(0, B - max(2, B // 6)):])
 
     # ---- decide ---------------------------------------------------------
     label = None
