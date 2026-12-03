@@ -137,11 +137,15 @@ def classify(t_all, v_all):
             if len(ref_pts) >= 3:
                 ref = median(ref_pts)
                 cnt = 0
+                prev_elev = None
                 for j in range(i, m):
-                    if ta[j] - ta[i] > 3.0 or cnt >= 3:
+                    if ta[j] - ta[i] > 6.0 or cnt >= 6:
                         break
-                    if abs(ya[j] - ref) > 0.35:
+                    elev = abs(ya[j] - ref)
+                    lim = 0.35 if cnt == 0 else 0.20
+                    if elev > lim and (prev_elev is None or elev <= prev_elev + 0.12):
                         transient[j] = True
+                        prev_elev = elev
                         cnt += 1
                     else:
                         break
